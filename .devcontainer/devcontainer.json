@@ -22,8 +22,8 @@
   },
 
   // Volumes are created root-owned; hand ~/.expo to the node user, then install
-  // dependencies once the Expo project exists.
-  "postCreateCommand": "sudo chown -R node:node /home/node/.expo && if [ -f package.json ]; then npm install; fi",
+  // dependencies of the Expo project in src/ once it exists.
+  "postCreateCommand": "sudo chown -R node:node /home/node/.expo && if [ -f src/package.json ]; then npm --prefix src install; fi",
 
   "customizations": {
     "vscode": {
@@ -33,7 +33,9 @@
         "esbenp.prettier-vscode"
       ],
       "settings": {
-        "typescript.tsdk": "node_modules/typescript/lib",
+        "js/ts.tsdk.path": "src/node_modules/typescript/lib",
+        "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+        "eslint.workingDirectories": ["src"],
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "esbenp.prettier-vscode",
         "editor.codeActionsOnSave": {

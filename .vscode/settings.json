@@ -1,0 +1,6 @@
+{
+  // The Expo app lives in src/, not at the repo root.
+  "js/ts.tsdk.path": "src/node_modules/typescript/lib",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
+  "eslint.workingDirectories": ["src"]
+}
