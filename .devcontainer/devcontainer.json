@@ -1,0 +1,45 @@
+{
+  "name": "BSM447 · Expo SDK 58 (TypeScript)",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+
+  // Host networking: Metro sees the machine's real LAN IP, so Expo Go on a phone
+  // on the same Wi-Fi can connect to exp://<LAN-IP>:8081 with no port forwarding.
+  // Requires Docker Engine on Linux.
+  "runArgs": ["--network=host"],
+
+  "remoteUser": "node",
+
+  "mounts": [
+    // Keeps `eas login` / `npx expo login` sessions across container rebuilds.
+    "source=bsm447-expo-auth,target=/home/node/.expo,type=volume"
+  ],
+
+  "containerEnv": {
+    // Disable Expo CLI telemetry in the container.
+    "EXPO_NO_TELEMETRY": "1"
+  },
+
+  // Volumes are created root-owned; hand ~/.expo to the node user, then install
+  // dependencies once the Expo project exists.
+  "postCreateCommand": "sudo chown -R node:node /home/node/.expo && if [ -f package.json ]; then npm install; fi",
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "expo.vscode-expo-tools",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode"
+      ],
+      "settings": {
+        "typescript.tsdk": "node_modules/typescript/lib",
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "editor.codeActionsOnSave": {
+          "source.fixAll.eslint": "explicit"
+        }
+      }
+    }
+  }
+}
