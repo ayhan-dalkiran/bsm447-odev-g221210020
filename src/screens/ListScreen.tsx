@@ -8,6 +8,7 @@ import {
   FlatList,
   Image,
   Pressable,
+  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -29,6 +30,8 @@ export default function ListScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState('');
+  // null means "Tümü": no genre filter
+  const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
 
   async function loadPodcasts() {
     setLoading(true);
@@ -66,11 +69,16 @@ export default function ListScreen({ navigation }: Props) {
     );
   }
 
-  // Computed on every render from podcasts + query, so it is never out of sync.
+  // Computed on every render from podcasts, query and selectedGenre, so it is never out of sync.
   // Plain toLowerCase(): the Turkish locale would turn "I" into "ı" and break English titles.
-  const filtered = podcasts.filter((p) =>
-    p.collectionName.toLowerCase().includes(query.trim().toLowerCase())
+  const filtered = podcasts.filter(
+    (p) =>
+      (selectedGenre === null || p.primaryGenreName === selectedGenre) &&
+      p.collectionName.toLowerCase().includes(query.trim().toLowerCase())
   );
+
+  // Set removes duplicate genres; sort() puts them in alphabetical order
+  const genres = [...new Set(podcasts.map((p) => p.primaryGenreName))].sort();
 
   return (
     // The search box sits outside the FlatList so it keeps focus while typing
@@ -83,6 +91,29 @@ export default function ListScreen({ navigation }: Props) {
         autoCorrect={false}
         autoCapitalize="none"
       />
+      {/* flexGrow/flexShrink: 0 keep the chip row at its natural height (ScrollView defaults both to 1) */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.chipRow}
+        contentContainerStyle={styles.chipRowContent}
+      >
+        <Pressable
+          style={[styles.chip, selectedGenre === null && styles.chipSelected]}
+          onPress={() => setSelectedGenre(null)}
+        >
+          <Text style={selectedGenre === null && styles.chipTextSelected}>Tümü</Text>
+        </Pressable>
+        {genres.map((genre) => (
+          <Pressable
+            key={genre}
+            style={[styles.chip, selectedGenre === genre && styles.chipSelected]}
+            onPress={() => setSelectedGenre(genre)}
+          >
+            <Text style={selectedGenre === genre && styles.chipTextSelected}>{genre}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
       <FlatList
         data={filtered}
         keyExtractor={(item) => String(item.collectionId)}
@@ -117,6 +148,28 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
+  },
+  chipRow: {
+    flexGrow: 0, // don't stretch to fill the screen
+    flexShrink: 0, // don't get squashed by the long FlatList below
+    marginBottom: 8,
+  },
+  chipRowContent: {
+    paddingHorizontal: 12, // padding on the scrolling content, so chips still slide to the screen edge
+  },
+  chip: {
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: '#007AFF',
+    borderRadius: 16,
+  },
+  chipSelected: {
+    backgroundColor: '#007AFF',
+  },
+  chipTextSelected: {
+    color: 'white',
   },
   center: {
     flex: 1,
