@@ -18,6 +18,9 @@ import {
 import { fetchPodcasts } from '../api/podcasts';
 import type { Podcast, RootStackParamList, TabParamList } from '../navigation/types';
 
+// Rule 6: show the list 10 records at a time
+const PAGE_SIZE = 10;
+
 // Liste is a tab, but it also needs to open Detay in the parent stack,
 // so its props combine the tab props and the stack props.
 type Props = CompositeScreenProps<
@@ -32,6 +35,8 @@ export default function ListScreen({ navigation }: Props) {
   const [query, setQuery] = useState('');
   // null means "Tümü": no genre filter
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
+  // How many rows of the filtered list are on screen
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
   async function loadPodcasts() {
     setLoading(true);
@@ -87,7 +92,11 @@ export default function ListScreen({ navigation }: Props) {
         style={styles.search}
         placeholder="Podcast ara…"
         value={query}
-        onChangeText={setQuery}
+        // A new search starts again from the first 10 results
+        onChangeText={(text) => {
+          setQuery(text);
+          setVisibleCount(PAGE_SIZE);
+        }}
         autoCorrect={false}
         autoCapitalize="none"
       />
@@ -100,7 +109,10 @@ export default function ListScreen({ navigation }: Props) {
       >
         <Pressable
           style={[styles.chip, selectedGenre === null && styles.chipSelected]}
-          onPress={() => setSelectedGenre(null)}
+          onPress={() => {
+            setSelectedGenre(null);
+            setVisibleCount(PAGE_SIZE);
+          }}
         >
           <Text style={selectedGenre === null && styles.chipTextSelected}>Tümü</Text>
         </Pressable>
@@ -108,14 +120,18 @@ export default function ListScreen({ navigation }: Props) {
           <Pressable
             key={genre}
             style={[styles.chip, selectedGenre === genre && styles.chipSelected]}
-            onPress={() => setSelectedGenre(genre)}
+            onPress={() => {
+              setSelectedGenre(genre);
+              setVisibleCount(PAGE_SIZE);
+            }}
           >
             <Text style={selectedGenre === genre && styles.chipTextSelected}>{genre}</Text>
           </Pressable>
         ))}
       </ScrollView>
       <FlatList
-        data={filtered}
+        // slice() returns a new array with the first visibleCount items; filtered stays whole
+        data={filtered.slice(0, visibleCount)}
         keyExtractor={(item) => String(item.collectionId)}
         renderItem={({ item }) => (
           <Pressable
@@ -133,6 +149,21 @@ export default function ListScreen({ navigation }: Props) {
             </View>
           </Pressable>
         )}
+        // Show the button only while some filtered podcasts are still hidden
+        ListFooterComponent={
+          visibleCount < filtered.length ? (
+            <View style={styles.footer}>
+              <Button title="Daha fazla" onPress={() => setVisibleCount((c) => c + PAGE_SIZE)} />
+            </View>
+          ) : undefined
+        }
+        // Scrolling near the bottom also adds the next 10, if any are still hidden
+        onEndReached={() => {
+          if (visibleCount < filtered.length) {
+            setVisibleCount((c) => c + PAGE_SIZE);
+          }
+        }}
+        onEndReachedThreshold={0.2}
       />
     </View>
   );
@@ -205,5 +236,8 @@ const styles = StyleSheet.create({
     color: 'gray',
     fontSize: 13,
     marginTop: 2,
+  },
+  footer: {
+    padding: 12,
   },
 });
