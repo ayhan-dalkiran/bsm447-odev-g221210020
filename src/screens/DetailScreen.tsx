@@ -1,6 +1,7 @@
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Alert, Button, Image, Linking, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { useSaved } from '../context/SavedContext';
 import type { RootStackParamList } from '../navigation/types';
 import { timeAgo } from '../utils/timeAgo';
 
@@ -9,6 +10,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Detay'>;
 export default function DetailScreen({ route }: Props) {
   // The record comes only from route.params
   const { podcast } = route.params;
+  const { isSaved, toggleSaved } = useSaved();
 
   // The 100x100 image is blurry when enlarged, so ask the API for the 600x600 version
   const artworkUrl = podcast.artworkUrl100.replace('100x100bb', '600x600bb');
@@ -34,6 +36,13 @@ export default function DetailScreen({ route }: Props) {
       {/* Button has no style prop, so a View adds the space above it */}
       <View style={styles.button}>
         <Button title="Apple Podcasts'ta aç" onPress={openInApplePodcasts} />
+      </View>
+      {/* The title follows the saved state, so it switches right after a press */}
+      <View style={styles.button}>
+        <Button
+          title={isSaved(podcast.collectionId) ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+          onPress={() => toggleSaved(podcast)}
+        />
       </View>
     </ScrollView>
   );
