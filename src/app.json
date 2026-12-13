@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "src",
-    "slug": "src",
+    "name": "Podly",
+    "slug": "podly",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -10,11 +10,10 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "net.adnar.podly",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -22,7 +21,14 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-font"
-    ]
+      "expo-font",
+      "expo-status-bar"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "f9406b89-cc45-4868-b78e-39b3a07530d2"
+      }
+    },
+    "owner": "ayhan.dalkiran"
   }
 }
