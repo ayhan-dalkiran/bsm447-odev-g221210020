@@ -16,6 +16,7 @@ import {
 } from 'react-native';
 
 import { fetchPodcasts } from '../api/podcasts';
+import { useSettings } from '../context/SettingsContext';
 import type { Podcast, RootStackParamList, TabParamList } from '../navigation/types';
 
 // Rule 6: show the list 10 records at a time
@@ -37,6 +38,8 @@ export default function ListScreen({ navigation }: Props) {
   const [selectedGenre, setSelectedGenre] = useState<string | null>(null);
   // How many rows of the filtered list are on screen
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  // Chosen in Ayarlar: true = load on scroll, false = "Daha fazla" button
+  const { loadOnScroll } = useSettings();
 
   async function loadPodcasts() {
     setLoading(true);
@@ -84,6 +87,13 @@ export default function ListScreen({ navigation }: Props) {
 
   // Set removes duplicate genres; sort() puts them in alphabetical order
   const genres = [...new Set(podcasts.map((p) => p.primaryGenreName))].sort();
+
+  // Adds the next 10, if any filtered podcasts are still hidden
+  function loadMore() {
+    if (visibleCount < filtered.length) {
+      setVisibleCount((c) => c + PAGE_SIZE);
+    }
+  }
 
   return (
     // The search box sits outside the FlatList so it keeps focus while typing
@@ -149,20 +159,17 @@ export default function ListScreen({ navigation }: Props) {
             </View>
           </Pressable>
         )}
-        // Show the button only while some filtered podcasts are still hidden
+        // Button mode: show the button only while some filtered podcasts are still hidden
         ListFooterComponent={
-          visibleCount < filtered.length ? (
+          !loadOnScroll && visibleCount < filtered.length ? (
             <View style={styles.footer}>
-              <Button title="Daha fazla" onPress={() => setVisibleCount((c) => c + PAGE_SIZE)} />
+              <Button title="Daha fazla" onPress={loadMore} />
             </View>
           ) : undefined
         }
-        // Scrolling near the bottom also adds the next 10, if any are still hidden
-        onEndReached={() => {
-          if (visibleCount < filtered.length) {
-            setVisibleCount((c) => c + PAGE_SIZE);
-          }
-        }}
+        // Scroll mode: scrolling near the bottom adds the next 10.
+        // In button mode undefined means FlatList has nothing to call, so scrolling loads nothing.
+        onEndReached={loadOnScroll ? loadMore : undefined}
         onEndReachedThreshold={0.2}
       />
     </View>
