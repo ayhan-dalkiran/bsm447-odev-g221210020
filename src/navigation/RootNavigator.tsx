@@ -14,7 +14,11 @@ const Tab = createBottomTabNavigator<TabParamList>();
 // Bottom tabs: Liste, Kaydedilenler and Ayarlar
 function TabNavigator() {
   return (
-    <Tab.Navigator>
+    <Tab.Navigator
+      // Tab presses use a borderless ripple, a circle that would spread below the tab bar
+      // into the Android navigation buttons. Hiding overflow keeps it inside each tab.
+      screenOptions={{ tabBarItemStyle: { overflow: 'hidden' } }}
+    >
       <Tab.Screen
         name="Liste"
         component={ListScreen}
