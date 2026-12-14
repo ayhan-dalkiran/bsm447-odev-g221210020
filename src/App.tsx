@@ -12,7 +12,8 @@ export default function App() {
       <SavedProvider>
         <NavigationContainer>
           <RootNavigator />
-          <StatusBar style="auto" />
+          {/* Always dark icons: the app is always light, but "auto" would follow the phone's dark mode */}
+          <StatusBar style="dark" />
         </NavigationContainer>
       </SavedProvider>
     </SettingsProvider>
