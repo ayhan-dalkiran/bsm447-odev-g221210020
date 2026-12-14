@@ -5,12 +5,13 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import DetailScreen from '../screens/DetailScreen';
 import ListScreen from '../screens/ListScreen';
 import SavedScreen from '../screens/SavedScreen';
+import SettingsScreen from '../screens/SettingsScreen';
 import type { RootStackParamList, TabParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 const Tab = createBottomTabNavigator<TabParamList>();
 
-// Bottom tabs: Liste and Kaydedilenler
+// Bottom tabs: Liste, Kaydedilenler and Ayarlar
 function TabNavigator() {
   return (
     <Tab.Navigator>
@@ -33,6 +34,17 @@ function TabNavigator() {
           tabBarLabel: 'Kaydedilenler',
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="bookmark" color={color} size={size} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Ayarlar"
+        component={SettingsScreen}
+        options={{
+          title: 'Ayarlar',
+          tabBarLabel: 'Ayarlar',
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons name="settings-outline" color={color} size={size} />
           ),
         }}
       />

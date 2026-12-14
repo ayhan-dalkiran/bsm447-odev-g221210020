@@ -1,7 +1,7 @@
 import type { BottomTabScreenProps } from '@react-navigation/bottom-tabs';
 import type { CompositeScreenProps } from '@react-navigation/native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { FlatList, Image, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { useSaved } from '../context/SavedContext';
 import type { RootStackParamList, TabParamList } from '../navigation/types';
@@ -13,17 +13,6 @@ type Props = CompositeScreenProps<
   NativeStackScreenProps<RootStackParamList>
 >;
 
-// The app icon is a free Vecteezy vector, and its license requires this credit.
-const ICON_CREDIT_URL = 'https://www.vecteezy.com/free-vector/microphone';
-
-function IconCredit() {
-  return (
-    <Text style={styles.credit} onPress={() => Linking.openURL(ICON_CREDIT_URL)}>
-      Uygulama ikonu: Microphone Vectors by Vecteezy
-    </Text>
-  );
-}
-
 export default function SavedScreen({ navigation }: Props) {
   const { saved } = useSaved();
 
@@ -31,7 +20,6 @@ export default function SavedScreen({ navigation }: Props) {
     return (
       <View style={styles.center}>
         <Text>Henüz kayıt yok</Text>
-        <IconCredit />
       </View>
     );
   }
@@ -40,7 +28,6 @@ export default function SavedScreen({ navigation }: Props) {
     <FlatList
       data={saved}
       keyExtractor={(item) => String(item.collectionId)}
-      ListFooterComponent={<IconCredit />}
       renderItem={({ item }) => (
         <Pressable
           style={styles.row}
@@ -94,12 +81,5 @@ const styles = StyleSheet.create({
     color: 'gray',
     fontSize: 13,
     marginTop: 2,
-  },
-  credit: {
-    color: 'gray',
-    fontSize: 12,
-    textAlign: 'center',
-    textDecorationLine: 'underline',
-    marginVertical: 16,
   },
 });

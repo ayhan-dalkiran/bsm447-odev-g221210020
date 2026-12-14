@@ -16,6 +16,7 @@ export type Podcast = {
 export type TabParamList = {
   Liste: undefined;
   Kaydedilenler: undefined;
+  Ayarlar: undefined;
 };
 
 // Screens in the root stack.
