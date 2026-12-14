@@ -101,6 +101,8 @@ export default function ListScreen({ navigation }: Props) {
       <TextInput
         style={styles.search}
         placeholder="Podcast ara…"
+        // Fixed colours: Android would otherwise use dark-mode colours (white) on our white background
+        placeholderTextColor="gray"
         value={query}
         // A new search starts again from the first 10 results
         onChangeText={(text) => {
@@ -186,6 +188,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#ccc',
     borderRadius: 8,
+    color: 'black', // typed text, also fixed so it never turns white in dark mode
   },
   chipRow: {
     flexGrow: 0, // don't stretch to fill the screen
